@@ -1,0 +1,121 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  name         String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("admins")
+}
+
+model ClientSession {
+  id          String    @id @default(uuid())
+  token       String    @unique
+  clientName  String
+  clientEmail String?
+  driveFolder String
+  createdAt   DateTime  @default(now())
+  expiresAt   DateTime
+  updatedAt   DateTime  @updatedAt
+
+  photos     Photo[]
+  selections Selection[]
+  comments   Comment[]
+
+  @@map("client_sessions")
+}
+
+model Photo {
+  id           String   @id @default(uuid())
+  driveFileId  String
+  fileName     String
+  driveUrl     String
+  thumbnailUrl String?
+  uploadedAt   DateTime @default(now())
+  
+  sessionId String
+  session   ClientSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  selections Selection[]
+  comments   Comment[]
+  aiData     PhotoAI?
+  faceData   FaceData[]
+
+  @@unique([sessionId, driveFileId])
+  @@map("photos")
+}
+
+model Selection {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+
+  sessionId String
+  session   ClientSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  photoId String
+  photo   Photo @relation(fields: [photoId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, photoId])
+  @@map("selections")
+}
+
+model Comment {
+  id          String   @id @default(uuid())
+  commentText String   @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  sessionId String
+  session   ClientSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  photoId String
+  photo   Photo @relation(fields: [photoId], references: [id], onDelete: Cascade)
+
+  @@map("comments")
+}
+
+model PhotoAI {
+  id              String   @id @default(uuid())
+  qualityScore    Float
+  sharpnessScore  Float?
+  exposureScore   Float?
+  compositionScore Float?
+  sceneType       String?
+  sceneConfidence Float?
+  faceCount       Int      @default(0)
+  tags            Json?
+  redEyeDetected  Boolean  @default(false)
+  faceEmbeddings  Json?
+  processedAt     DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  photoId String @unique
+  photo   Photo  @relation(fields: [photoId], references: [id], onDelete: Cascade)
+
+  @@map("photo_ai")
+}
+
+model FaceData {
+  id          String  @id @default(uuid())
+  facePosition Json
+  confidence  Float
+  isSmiling   Boolean?
+  isBlinking  Boolean?
+  emotions    Json?
+  landmarks   Json?
+
+  photoId String
+  photo   Photo  @relation(fields: [photoId], references: [id], onDelete: Cascade)
+
+  @@map("face_data")
+}
