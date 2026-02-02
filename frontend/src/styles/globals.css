@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.bg-gradient-studio {
+  background: radial-gradient(circle at top, rgba(223, 92, 138, 0.25), transparent 55%),
+    radial-gradient(circle at top right, rgba(223, 92, 138, 0.15), transparent 40%),
+    #0f172a;
+}
